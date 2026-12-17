@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tez Coin</title>
+    <script src="https://telegram.org"></script>
+    <script src="https://adsgram.ai"></script>
+    <style>
+        body {
+            background: radial-gradient(circle at top, #1e293b, #0f172a);
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0; padding: 16px; display: flex; flex-direction: column;
+            align-items: center; min-height: 100vh; box-sizing: border-box;
+            user-select: none; -webkit-tap-highlight-color: transparent;
+        }
+        .header {
+            width: 100%; max-width: 400px; display: flex; justify-content: space-between;
+            align-items: center; background: rgba(255, 255, 255, 0.08);
+            padding: 12px 16px; border-radius: 16px; margin-bottom: 20px;
+        }
+        .balance-box { text-align: center; margin: 15px 0; }
+        .balance-label { font-size: 14px; color: #94a3b8; }
+        .balance-amount { font-size: 42px; font-weight: 800; color: #fbbf24; text-shadow: 0 0 20px rgba(251, 191, 36, 0.4); }
+        .coin-btn {
+            width: 210px; height: 210px; border-radius: 50%;
+            background: linear-gradient(145deg, #f59e0b, #d97706);
+            border: 8px solid #fef3c7;
+            box-shadow: 0 12px 35px rgba(245, 158, 11, 0.45), inset 0 4px 10px rgba(255, 255, 255, 0.5);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-size: 30px; font-weight: 900; color: #fff; cursor: pointer;
+            margin: 20px 0; transition: transform 0.08s;
+        }
+        .coin-btn:active { transform: scale(0.93); }
+        .energy-wrapper { width: 100%; max-width: 340px; margin: 10px 0 20px; }
+        .energy-text { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; color: #cbd5e1; }
+        .energy-bar { width: 100%; height: 12px; background: #334155; border-radius: 8px; overflow: hidden; }
+        .energy-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); transition: width 0.2s; }
+        .actions { width: 100%; max-width: 360px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn {
+            padding: 14px 10px; border: none; border-radius: 14px; font-size: 14px;
+            font-weight: 700; cursor: pointer; color: #fff; background: #2563eb;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        .btn-ad { background: linear-gradient(135deg, #10b981, #059669); grid-column: span 2; font-size: 15px; }
+        .btn-admin { background: linear-gradient(135deg, #dc2626, #991b1b); grid-column: span 2; display: none; margin-top: 6px; }
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+            align-items: center; justify-content: center; padding: 20px; z-index: 100;
+        }
+        .modal-card { background: #1e293b; padding: 20px; border-radius: 18px; width: 100%; max-width: 340px; text-align: center; }
+        .modal-card input {
+            width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px;
+            border: 1px solid #475569; background: #0f172a; color: #fff;
+            box-sizing: border-box; font-size: 15px;
+        }
+        .status-msg { font-size: 12px; color: #94a3b8; margin-top: 14px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <span id="user-name">Yuklanmoqda...</span>
+        <span style="color: #fbbf24; font-weight: bold;">1 tanga = 1 so'm</span>
+    </div>
+    <div class="balance-box">
+        <div class="balance-label">Joriy balansingiz</div>
+        <div class="balance-amount"><span id="balance">0.0</span></div>
+    </div>
+    <div class="coin-btn" id="tap-btn">
+        <span>TEZ</span>
+        <span style="font-size: 14px; opacity: 0.9;">+0.1</span>
+    </div>
+    <div class="energy-wrapper">
+        <div class="energy-text">
+            <span>⚡ Energiya</span>
+            <span><span id="energy">200</span> / 200</span>
+        </div>
+        <div class="energy-bar"><div class="energy-fill" id="energy-fill"></div></div>
+    </div>
+    <div class="actions">
+        <button class="btn btn-ad" id="ad-btn">🎬 Reklama ko'rish (+5 tanga + 200⚡)</button>
+        <button class="btn" id="ref-btn">👥 Do'stlarni taklif (+10)</button>
+        <button class="btn" id="withdraw-btn" style="background: #7c3aed;">💳 Pul yechish</button>
+        <button class="btn btn-admin" id="admin-btn">👑 +900 Milliard qo'shish</button>
+    </div>
+    <div class="status-msg" id="sync-status">Serverga ulanmoqda...</div>
+
+    <div class="modal" id="withdraw-modal">
+        <div class="modal-card">
+            <h3>💳 Pul yechish</h3>
+            <p style="font-size: 13px; color: #cbd5e1;" id="min-withdraw-text">1-marta minimal: 2 000 so'm</p>
+            <input type="text" id="card-input" placeholder="Karta raqami (8600 / 9860...)" maxlength="19">
+            <input type="number" id="amount-input" placeholder="Summa (so'm)">
+            <button class="btn" style="width: 100%; margin-top: 8px; background: #10b981;" id="submit-withdraw">So'rov yuborish</button>
+            <button class="btn" style="width: 100%; margin-top: 8px; background: #475569;" onclick="closeModal()">Bekor qilish</button>
+        </div>
+    </div>
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const API_URL = "https://SERVER_MANZILI_KEYIN_QOYILADI";
+        const ADMIN_ID = 7112039912;
+
+        const user = tg.initDataUnsafe?.user || { id: 0, first_name: "Mehmon" };
+        document.getElementById("user-name").innerText = "👤 " + (user.first_name || "O'yinchi");
+        if (user.id === ADMIN_ID) document.getElementById("admin-btn").style.display = "block";
+
+        let balance = 0.0, energy = 200, pendingTaps = 0, withdrawCount = 0;
+
+        function updateUI() {
+            document.getElementById("balance").innerText = balance.toFixed(1);
+            document.getElementById("energy").innerText = energy;
+            document.getElementById("energy-fill").style.width = (energy / 200 * 100) + "%";
+            document.getElementById("min-withdraw-text").innerText =
+                withdrawCount === 0 ? "1-marta minimal: 2 000 so'm" : "Minimal yechish: 10 000 so'm";
+        }
+
+        async function apiCall(endpoint, bodyData = {}) {
+            if (API_URL.includes("SERVER_MANZILI")) return null;
+            try {
+                const res = await fetch(API_URL + endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ initData: tg.initData, ...bodyData })
+                });
+                return await res.json();
+            } catch (e) { return null; }
+        }
+
+        async function loadUserData() {
+            const data = await apiCall("/api/init");
+            if (data && data.ok) {
+                balance = data.balance; energy = data.energy; withdrawCount = data.withdraw_count || 0;
+                document.getElementById("sync-status").innerText = "🟢 Server bilan himoyalangan";
+                updateUI();
+            } else {
+                document.getElementById("sync-status").innerText = "🟡 Server ulanishi kutilmoqda";
+            }
+        }
+
+        document.getElementById("tap-btn").addEventListener("click", () => {
+            if (energy <= 0) { tg.showAlert("Energiya tugadi! Reklama ko'rib 200 energiya oling."); return; }
+            energy -= 1; balance = Math.round((balance + 0.1) * 10) / 10; pendingTaps += 1;
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+            updateUI();
+        });
+
+        setInterval(async () => {
+            if (pendingTaps > 0) {
+                const tapsToSend = pendingTaps; pendingTaps = 0;
+                const data = await apiCall("/api/tap", { taps: tapsToSend });
+                if (data && data.ok) { balance = data.balance; energy = data.energy; updateUI(); }
+            }
+        }, 2000);
+
+        setInterval(() => { if (energy < 200) { energy += 1; updateUI(); } }, 3000);
+
+        const AdController = window.Adsgram ? window.Adsgram.init({ blockId: "66029" }) : null;
+        document.getElementById("ad-btn").addEventListener("click", async () => {
+            if (!AdController) { tg.showAlert("Reklama moduli yuklanmadi."); return; }
+            AdController.show().then(async () => {
+                const data = await apiCall("/api/ad_reward");
+                if (data && data.ok) { balance = data.balance; energy = data.energy; }
+                else { balance = Math.round((balance + 5.0) * 10) / 10; energy = 200; }
+                updateUI();
+                tg.showAlert("Tabriklaymiz! +5 tanga va 200 energiya qo'shildi!");
+            }).catch(() => { tg.showAlert("Reklama oxirigacha ko'rilmadi."); });
+        });
+
+        document.getElementById("ref-btn").addEventListener("click", () => {
+            const refLink = "https://t.me" + user.id;
+            const shareText = "Tez Coin o'yinida tanga yig'ib, haqiqiy pul ishlang! Do'stingiz @Tezcoinchat guruhiga kirganda +10 tanga beriladi!";
+            tg.openTelegramLink("https://t.me" + encodeURIComponent(refLink) + "&text=" + encodeURIComponent(shareText));
+        });
+
+        document.getElementById("withdraw-btn").addEventListener("click", () => { document.getElementById("withdraw-modal").style.display = "flex"; });
+        function closeModal() { document.getElementById("withdraw-modal").style.display = "none"; }
+
+        document.getElementById("submit-withdraw").addEventListener("click", async () => {
+            const card = document.getElementById("card-input").value.trim();
+            const amount = parseFloat(document.getElementById("amount-input").value);
+            const minAmount = withdrawCount === 0 ? 2000 : 10000;
+            if (card.length < 16) { tg.showAlert("Karta raqamini to'liq kiriting!"); return; }
+            if (isNaN(amount) || amount < minAmount) { tg.showAlert("Minimal yechish summasi: " + minAmount + " so'm!"); return; }
+            if (amount > balance) { tg.showAlert("Balansingizda mablag' yetarli emas!"); return; }
+
+            const data = await apiCall("/api/withdraw", { card, amount });
+            if (data && data.ok) {
+                balance = data.balance; withdrawCount += 1; updateUI(); closeModal();
+                tg.showAlert("So'rovingiz adminga yuborildi! Tez orada ko'rib chiqiladi.");
+            } else { tg.showAlert(data?.error || "Server hali ulanmagan."); }
+        });
+
+        document.getElementById("admin-btn").addEventListener("click", async () => {
+            const data = await apiCall("/api/admin_bonus");
+            if (data && data.ok) { balance = data.balance; updateUI(); tg.showAlert("👑 Admin bonusi (+900 Milliard) qo'shildi!"); }
+        });
+
+        loadUserData();
+    </script>
+</body>
+</html>

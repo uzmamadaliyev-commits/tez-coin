@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Tez Coin</title>
-        <script>
+    <script>
         document.write('<scr' + 'ipt src="https://telegram.' + 'org/js/telegram-web-app.js"></scr' + 'ipt>');
         document.write('<scr' + 'ipt src="https://sad.adsgram.' + 'ai/js/sad.min.js"></scr' + 'ipt>');
     </script>
@@ -172,33 +172,11 @@
         });
 
         document.getElementById("ref-btn").addEventListener("click", () => {
-                       const refLink = "https://t." + "me/UzTezcoinBot?start=" + user.id;
+            const refLink = "https://t." + "me/UzTezcoinBot?start=" + user.id;
             const shareText = "Tez Coin o'yinida tanga yig'ib, haqiqiy pul ishlang! Do'stingiz @Tezcoinchat guruhiga kirganda +10 tanga beriladi!";
-            tg.openTelegramLink("https://t." + "me/share/url?url=" + encodeURIComponent(refLink) + "&text=" + encodeURIComponent(shareText)); 
+            tg.openTelegramLink("https://t." + "me/share/url?url=" + encodeURIComponent(refLink) + "&text=" + encodeURIComponent(shareText));
+        });
+
         document.getElementById("withdraw-btn").addEventListener("click", () => { document.getElementById("withdraw-modal").style.display = "flex"; });
         function closeModal() { document.getElementById("withdraw-modal").style.display = "none"; }
 
-        document.getElementById("submit-withdraw").addEventListener("click", async () => {
-            const card = document.getElementById("card-input").value.trim();
-            const amount = parseFloat(document.getElementById("amount-input").value);
-            const minAmount = withdrawCount === 0 ? 2000 : 10000;
-            if (card.length < 16) { tg.showAlert("Karta raqamini to'liq kiriting!"); return; }
-            if (isNaN(amount) || amount < minAmount) { tg.showAlert("Minimal yechish summasi: " + minAmount + " so'm!"); return; }
-            if (amount > balance) { tg.showAlert("Balansingizda mablag' yetarli emas!"); return; }
-
-            const data = await apiCall("/api/withdraw", { card, amount });
-            if (data && data.ok) {
-                balance = data.balance; withdrawCount += 1; updateUI(); closeModal();
-                tg.showAlert("So'rovingiz adminga yuborildi! Tez orada ko'rib chiqiladi.");
-            } else { tg.showAlert(data?.error || "Server hali ulanmagan."); }
-        });
-
-        document.getElementById("admin-btn").addEventListener("click", async () => {
-            const data = await apiCall("/api/admin_bonus");
-            if (data && data.ok) { balance = data.balance; updateUI(); tg.showAlert("👑 Admin bonusi (+900 Milliard) qo'shildi!"); }
-        });
-
-        loadUserData();
-    </script>
-</body>
-</html>

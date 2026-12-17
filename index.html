@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Tez Coin</title>
-    <script src="https://telegram.org"></script>
-    <script src="https://adsgram.ai"></script>
+        <script>
+        document.write('<scr' + 'ipt src="https://telegram.' + 'org/js/telegram-web-app.js"></scr' + 'ipt>');
+        document.write('<scr' + 'ipt src="https://sad.adsgram.' + 'ai/js/sad.min.js"></scr' + 'ipt>');
+    </script>
     <style>
         body {
             background: radial-gradient(circle at top, #1e293b, #0f172a);
@@ -170,11 +172,9 @@
         });
 
         document.getElementById("ref-btn").addEventListener("click", () => {
-            const refLink = "https://t.me" + user.id;
+                       const refLink = "https://t." + "me/UzTezcoinBot?start=" + user.id;
             const shareText = "Tez Coin o'yinida tanga yig'ib, haqiqiy pul ishlang! Do'stingiz @Tezcoinchat guruhiga kirganda +10 tanga beriladi!";
-            tg.openTelegramLink("https://t.me" + encodeURIComponent(refLink) + "&text=" + encodeURIComponent(shareText));
-        });
-
+            tg.openTelegramLink("https://t." + "me/share/url?url=" + encodeURIComponent(refLink) + "&text=" + encodeURIComponent(shareText)); 
         document.getElementById("withdraw-btn").addEventListener("click", () => { document.getElementById("withdraw-modal").style.display = "flex"; });
         function closeModal() { document.getElementById("withdraw-modal").style.display = "none"; }
 
